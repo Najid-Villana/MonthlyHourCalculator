@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Work Hours Calculator Pro</title>
+  <style>
+    :root {
+      --bg: #f7f7f7;
+      --text: #000;
+      --card: white;
+    }
+    body.dark {
+      --bg: #121212;
+      --text: #eaeaea;
+      --card: #1e1e1e;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+    h2, .top-controls {
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      max-width: 950px;
+      margin: auto;
+      border-collapse: collapse;
+      background: var(--card);
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #ddd;
+    }
+    input[type="time"], input[type="number"], select {
+      padding: 5px;
+    }
+    tfoot td {
+      font-weight: bold;
+      background: #e9ffe9;
+    }
+    .top-controls {
+      margin-bottom: 20px;
+    }
+    .btn {
+      margin: 5px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .unmatched {
+  background-color: #ffe6e6;
+  color: #a00;
+}
+.note {
+  text-align: center;
+  color: #a00;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+    @media (max-width: 600px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+      th, td {
+        text-align: right;
+      }
+      tr {
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <h2>Monthly Work Hours Decimal Calculator</h2>
+
+  <div class="top-controls">
+    <label>Month:
+      <select id="monthSelect">
+        <option value="1">1 - January</option>
+        <option value="2">2 - February</option>
+        <option value="3">3 - March</option>
+        <option value="4">4 - April</option>
+        <option value="5">5 - May</option>
+        <option value="6">6 - June</option>
+        <option value="7">7 - July</option>
+        <option value="8">8 - August</option>
+        <option value="9">9 - September</option>
+        <option value="10">10 - October</option>
+        <option value="11">11 - November</option>
+        <option value="12">12 - December</option>
+      </select>
+    </label>
+    <label>Year:
+      <input type="number" id="yearInput" value="2025" />
+    </label>
+    <button class="btn" onclick="generateTable()">Generate</button>
+    <button class="btn" onclick="toggleTheme()">Toggle Theme</button>
+  </div>
+
+  <div class="top-controls">
+    <label>Start: <input type="time" id="autoStart" /></label>
+    <label>End: <input type="time" id="autoEnd" /></label>
+    <button class="btn" onclick="applyToAll()">Apply to All</button>
+    <button class="btn" onclick="exportCSV()">Export CSV</button>
+    <button class="btn" onclick="window.print()">Print PDF</button>
+    
+
+  </div>
+
+  <input type="file" id="fileInput" accept=".csv,.xlsx" onchange="importFile(event)" />
+
+  <table id="hoursTable">
+    <thead>
+      <tr><th>Date</th><th>Start</th><th>End</th><th>Decimal</th><th>HH:MM</th><th>Actions</th></tr>
+    </thead>
+    <tbody></tbody>
+    <tfoot>
+      <tr><td colspan="3">Total</td><td id="totalDecimal">0.00</td><td id="totalHHMM">0 hrs 0 min</td><td></td></tr>
+    </tfoot>
+  </table>
+
+  <script>
+    const tableBody = document.querySelector("#hoursTable tbody");
+    const monthSelect = document.getElementById("monthSelect");
+    const yearInput = document.getElementById("yearInput");
+
+    function generateTable() {
+      const month = parseInt(monthSelect.value);
+      const year = parseInt(yearInput.value);
+      const days = new Date(year, month, 0).getDate();
+
+      tableBody.innerHTML = "";
+      for (let d = 1; d <= days; d++) {
+        const dateStr = `${d}/${month}/${year}`;
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${dateStr}</td>
+          <td><input type="time" onchange="saveData();calcRow(this)" /></td>
+          <td><input type="time" onchange="saveData();calcRow(this)" /></td>
+          <td class="decimal">0.00</td>
+          <td class="hhmm">0 hrs 0 min</td>
+          <td>
+            <button onclick="copyAbove(this)">⮭</button>
+            <button onclick="clearRow(this)">🗑</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      }
+      loadData();
+    }
+
+    function calcRow(input) {
+      const row = input.closest('tr');
+      const [start, end] = row.querySelectorAll('input');
+      const decimalCell = row.querySelector('.decimal');
+      const hhmmCell = row.querySelector('.hhmm');
+
+      if (start.value && end.value) {
+        const [sh, sm] = start.value.split(":").map(Number);
+        const [eh, em] = end.value.split(":").map(Number);
+        let startMin = sh * 60 + sm;
+        let endMin = eh * 60 + em;
+        if (endMin < startMin) endMin += 24 * 60;
+
+        const diff = endMin - startMin;
+        const dec = diff / 60;
+        decimalCell.textContent = dec.toFixed(2);
+        hhmmCell.textContent = `${Math.floor(diff / 60)} hrs ${diff % 60} min`;
+      } else {
+        decimalCell.textContent = "0.00";
+        hhmmCell.textContent = "0 hrs 0 min";
+      }
+      calcTotal();
+    }
+
+    function calcTotal() {
+  let totalMin = 0;
+  document.querySelectorAll("#hoursTable tbody tr").forEach(row => {
+    const dec = parseFloat(row.querySelector(".decimal").textContent);
+    if (!isNaN(dec)) totalMin += dec * 60;
+  });
+
+  document.getElementById("totalDecimal").textContent = (totalMin / 60).toFixed(2);
+  const totalHours = Math.floor(totalMin / 60);
+  const totalMinutes = Math.round(totalMin % 60);
+  document.getElementById("totalHHMM").textContent = `${totalHours} hrs ${totalMinutes} min`;
+}
+
+
+    function applyToAll() {
+      const autoStart = document.getElementById("autoStart").value;
+      const autoEnd = document.getElementById("autoEnd").value;
+      document.querySelectorAll("#hoursTable tbody tr").forEach(row => {
+        const [start, end] = row.querySelectorAll("input");
+        if (autoStart) start.value = autoStart;
+        if (autoEnd) end.value = autoEnd;
+        calcRow(start);
+      });
+      saveData();
+    }
+
+
+    function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+}
+
+window.onload = () => {
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+  generateTable();
+};
+
+    function exportCSV() {
+      let csv = "Date,Start,End,Decimal,HH:MM\n";
+      document.querySelectorAll("#hoursTable tbody tr").forEach(row => {
+        const cells = row.querySelectorAll("td");
+        csv += Array.from(cells).map(c => c.innerText || c.querySelector("input")?.value || "").join(",") + "\n";
+      });
+      const blob = new Blob([csv], {type: 'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "work_hours.csv";
+      a.click();
+    }
+
+    function saveData() {
+      const rows = Array.from(document.querySelectorAll("#hoursTable tbody tr")).map(row => {
+        const date = row.cells[0].textContent;
+const start = row.querySelectorAll("input")[0].value;
+const end = row.querySelectorAll("input")[1].value;
+        return {
+          date: date.innerText,
+          start: start.value,
+          end: end.value
+        };
+      });
+      localStorage.setItem("workHoursData", JSON.stringify({
+        year: yearInput.value,
+        month: monthSelect.value,
+        rows: rows
+      }));
+    }
+
+    function loadData() {
+      const data = JSON.parse(localStorage.getItem("workHoursData"));
+      if (!data) return;
+      monthSelect.value = data.month;
+      yearInput.value = data.year;
+      const rows = document.querySelectorAll("#hoursTable tbody tr");
+      data.rows.forEach((r, i) => {
+        if (!rows[i]) return;
+        const inputs = rows[i].querySelectorAll("input");
+        inputs[0].value = r.start || "";
+        inputs[1].value = r.end || "";
+        calcRow(inputs[0]);
+      });
+    }
+
+    function copyAbove(btn) {
+      const currentRow = btn.closest('tr');
+      const rows = Array.from(document.querySelectorAll("#hoursTable tbody tr"));
+      const index = rows.indexOf(currentRow);
+      if (index > 0) {
+        const prevInputs = rows[index - 1].querySelectorAll("input");
+        const currentInputs = currentRow.querySelectorAll("input");
+        currentInputs[0].value = prevInputs[0].value;
+        currentInputs[1].value = prevInputs[1].value;
+        calcRow(currentInputs[0]);
+        saveData();
+      }
+    }
+
+    function clearRow(btn) {
+      const row = btn.closest('tr');
+      const inputs = row.querySelectorAll("input");
+      inputs[0].value = "";
+      inputs[1].value = "";
+      row.querySelector(".decimal").textContent = "0.00";
+      row.querySelector(".hhmm").textContent = "0 hrs 0 min";
+      calcTotal();
+      saveData();
+    }
+
+    // Load table on page load
+    window.onload = generateTable;
+
+    function importFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const data = new Uint8Array(e.target.result);
+    const workbook = XLSX.read(data, { type: "array" });
+
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+    const bodyRows = Array.from(tableBody.querySelectorAll("tr"));
+    const tableDates = bodyRows.map(row => row.cells[0].textContent.trim());
+
+    const unmatchedDates = [];
+
+    for (let i = 1; i < rows.length; i++) {
+      const [date, start, end] = rows[i];
+      if (!date) continue;
+
+      const rowIndex = tableDates.indexOf(date.toString().trim());
+      if (rowIndex === -1) {
+        unmatchedDates.push(date);
+        continue;
+      }
+
+      const inputs = bodyRows[rowIndex].querySelectorAll("input");
+      if (start) inputs[0].value = formatTime(start);
+      if (end) inputs[1].value = formatTime(end);
+      calcRow(inputs[0]);
+    }
+
+    if (unmatchedDates.length) {
+      alert("⚠ The following dates were not found in the table and were skipped:\n" + unmatchedDates.join(", "));
+    }
+
+    saveData();
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+function formatTime(timeStr) {
+  if (typeof timeStr === 'string') {
+    let parts = timeStr.trim().toLowerCase().match(/(\d{1,2}):(\d{2})\s*(am|pm)?/);
+    if (!parts) return "";
+    let [_, hour, min, ampm] = parts;
+    hour = parseInt(hour);
+    if (ampm === 'pm' && hour < 12) hour += 12;
+    if (ampm === 'am' && hour === 12) hour = 0;
+    return `${String(hour).padStart(2, '0')}:${min}`;
+  }
+  if (typeof timeStr === 'number') {
+    const totalMinutes = Math.round(timeStr * 24 * 60);
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+  return "";
+}
+
+
+  </script>
+</body>
+</html>
