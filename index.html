@@ -3,168 +3,718 @@
 <head>
   <meta charset="UTF-8">
   <title>Work Hours Calculator Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     :root {
-      --bg: #f7f7f7;
-      --text: #000;
-      --card: white;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --secondary: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg: #f8fafc;
+      --bg-secondary: #f1f5f9;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --radius: 0.5rem;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    
     body.dark {
-      --bg: #121212;
-      --text: #eaeaea;
-      --card: #1e1e1e;
+      --bg: #0f172a;
+      --bg-secondary: #1e293b;
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --card: #1e293b;
+      --border: #334155;
     }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
     body {
-      background: var(--bg);
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
       color: var(--text);
-      font-family: Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
       padding: 20px;
-      transition: background 0.3s, color 0.3s;
+      min-height: 100vh;
+      transition: var(--transition);
     }
-    h2, .top-controls {
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .header {
       text-align: center;
+      margin-bottom: 2rem;
     }
+    
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0 0 0.5rem 0;
+    }
+    
+    .header p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin: 0;
+    }
+    
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .control-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    
+    .control-card h3 {
+      margin: 0 0 1rem 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    .form-group {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    
+    label {
+      font-weight: 500;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    
+    input, select {
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 0.125rem);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      background: var(--card);
+      color: var(--text);
+      transition: var(--transition);
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgb(79 70 229 / 0.1);
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: calc(var(--radius) - 0.125rem);
+      font-weight: 500;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--bg-secondary);
+      transform: translateY(-1px);
+    }
+    
+    .btn-success {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+    
+    .btn-sm {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8rem;
+    }
+    
+    .table-container {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    
     table {
       width: 100%;
-      max-width: 950px;
-      margin: auto;
       border-collapse: collapse;
-      background: var(--card);
     }
-    th, td {
-      border: 1px solid #ccc;
-      padding: 8px;
-      text-align: center;
-    }
+    
     th {
-      background: #ddd;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: white;
+      padding: 1rem 0.75rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
     }
-    input[type="time"], input[type="number"], select {
-      padding: 5px;
+    
+    td {
+      padding: 0.75rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
     }
+    
+    tbody tr {
+      transition: var(--transition);
+    }
+    
+    tbody tr:hover {
+      background: var(--bg-secondary);
+    }
+    
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .date-cell {
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg-secondary);
+    }
+    
+    .decimal-cell {
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    .time-cell {
+      color: var(--text-secondary);
+    }
+    
+    .actions-cell {
+      display: flex;
+      gap: 0.25rem;
+      justify-content: center;
+    }
+    
+    .action-btn {
+      width: 2rem;
+      height: 2rem;
+      border: none;
+      border-radius: 0.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+    
+    .copy-btn {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .copy-btn:hover {
+      background: #059669;
+      transform: scale(1.1);
+    }
+    
+    .delete-btn {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .delete-btn:hover {
+      background: #dc2626;
+      transform: scale(1.1);
+    }
+    
     tfoot td {
-      font-weight: bold;
-      background: #e9ffe9;
+      background: linear-gradient(135deg, var(--secondary), #059669);
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 1rem 0.75rem;
+      border: none;
     }
-    .top-controls {
-      margin-bottom: 20px;
+    
+    .file-input-wrapper {
+      position: relative;
+      display: inline-block;
     }
-    .btn {
-      margin: 5px;
-      padding: 6px 12px;
-      font-size: 14px;
+    
+    .file-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
       cursor: pointer;
     }
-
-    .unmatched {
-  background-color: #ffe6e6;
-  color: #a00;
-}
-.note {
-  text-align: center;
-  color: #a00;
-  margin-top: 10px;
-  font-weight: bold;
-}
-
-    @media (max-width: 600px) {
-      table, thead, tbody, th, td, tr {
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .controls-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .control-card {
+        padding: 1rem;
+      }
+      
+      .form-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      /* Hide decimal column on mobile */
+      .decimal-header,
+      .decimal-cell {
+        display: none;
+      }
+      
+      /* Mobile-first table design */
+      .table-container {
+        overflow: visible;
+        box-shadow: none;
+        background: transparent;
+        border: none;
+      }
+      
+      table {
+        border: none;
+      }
+      
+      thead {
+        display: none;
+      }
+      
+      tbody tr {
         display: block;
+        background: var(--card);
+        border-radius: var(--radius);
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        padding: 1rem;
+        position: relative;
       }
-      th, td {
-        text-align: right;
+      
+      tbody tr:hover {
+        background: var(--card);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
       }
-      tr {
-        margin-bottom: 10px;
+      
+      tbody td {
+        display: block;
+        border: none;
+        padding: 0.5rem 0;
+        text-align: left;
+        position: relative;
+        padding-left: 40%;
       }
+      
+      tbody td:before {
+        content: attr(data-label);
+        position: absolute;
+        left: 0;
+        width: 35%;
+        padding-right: 10px;
+        white-space: nowrap;
+        font-weight: 600;
+        color: var(--text);
+      }
+      
+      .date-cell {
+        background: transparent !important;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-align: center;
+        padding-left: 0;
+        margin-bottom: 0.5rem;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 0.5rem;
+      }
+      
+      .date-cell:before {
+        display: none;
+      }
+      
+      .actions-cell {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        gap: 0.5rem;
+        padding-left: 0;
+        margin-top: 1rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border);
+      }
+      
+      .actions-cell:before {
+        display: none;
+      }
+      
+      .action-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1rem;
+      }
+      
+      input[type="time"] {
+        width: 100%;
+        padding: 0.75rem;
+        font-size: 1rem;
+        border-radius: var(--radius);
+      }
+      
+      .time-cell {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--secondary);
+      }
+      
+      /* Footer styling for mobile */
+      tfoot {
+        display: block;
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-lg);
+        border: 2px solid var(--secondary);
+        margin-top: 1rem;
+      }
+      
+      tfoot tr {
+        display: block;
+        padding: 1.5rem;
+      }
+      
+      tfoot td {
+        display: block;
+        border: none;
+        padding: 0.25rem 0;
+        text-align: center;
+        font-size: 1.1rem;
+      }
+      
+      tfoot td:first-child {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 1.5rem;
+      }
+      
+      .header p {
+        font-size: 1rem;
+      }
+      
+      tbody tr {
+        padding: 0.75rem;
+      }
+      
+      tbody td {
+        padding: 0.4rem 0;
+        padding-left: 35%;
+      }
+      
+      tbody td:before {
+        width: 30%;
+        font-size: 0.9rem;
+      }
+      
+      .action-btn {
+        width: 2.25rem;
+        height: 2.25rem;
+      }
+    }
+    
+    /* Dark mode enhancements */
+    body.dark .btn-secondary {
+      background: var(--bg-secondary);
+      border-color: var(--border);
+    }
+    
+    body.dark tbody tr:hover {
+      background: var(--bg);
+    }
+    
+    /* Loading state */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    /* Success/Error states */
+    .success-message {
+      background: var(--secondary);
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      display: none;
+    }
+    
+    .error-message {
+      background: var(--danger);
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      display: none;
+    }
+    
+    /* Animation for table generation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .table-container.animate {
+      animation: fadeInUp 0.5s ease-out;
+    }
+    
+    /* Improved focus styles */
+    input[type="time"]:focus {
+      transform: scale(1.02);
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
-  <h2>Monthly Work Hours Decimal Calculator</h2>
+  <div class="container">
+    <header class="header">
+      <h1>Work Hours Calculator Pro</h1>
+      <p>Track your daily work hours with precision and style</p>
+    </header>
 
-  <div class="top-controls">
-    <label>Month:
-      <select id="monthSelect">
-        <option value="1">1 - January</option>
-        <option value="2">2 - February</option>
-        <option value="3">3 - March</option>
-        <option value="4">4 - April</option>
-        <option value="5">5 - May</option>
-        <option value="6">6 - June</option>
-        <option value="7">7 - July</option>
-        <option value="8">8 - August</option>
-        <option value="9">9 - September</option>
-        <option value="10">10 - October</option>
-        <option value="11">11 - November</option>
-        <option value="12">12 - December</option>
-      </select>
-    </label>
-    <label>Year:
-      <input type="number" id="yearInput" value="2025" />
-    </label>
-    <button class="btn" onclick="generateTable()">Generate</button>
-    <button class="btn" onclick="toggleTheme()">Toggle Theme</button>
+    <div class="success-message" id="successMessage"></div>
+    <div class="error-message" id="errorMessage"></div>
+
+    <div class="controls-grid">
+      <div class="control-card">
+        <h3>📅 Month & Year</h3>
+        <div class="form-group">
+          <label>Month:</label>
+          <select id="monthSelect">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Year:</label>
+          <input type="number" id="yearInput" value="2025" />
+        </div>
+        <button class="btn btn-primary" onclick="generateTable()">
+          🔄 Generate Calendar
+        </button>
+      </div>
+
+      <div class="control-card">
+        <h3>⏰ Quick Time Entry</h3>
+        <div class="form-group">
+          <label>Start:</label>
+          <input type="time" id="autoStart" />
+        </div>
+        <div class="form-group">
+          <label>End:</label>
+          <input type="time" id="autoEnd" />
+        </div>
+        <button class="btn btn-success" onclick="applyToAll()">
+          ⚡ Apply to All Days
+        </button>
+      </div>
+
+      <div class="control-card">
+        <h3>🔧 Tools & Export</h3>
+        <div class="form-group">
+          <button class="btn btn-secondary" onclick="toggleTheme()">
+            🌙 Toggle Dark Mode
+          </button>
+        </div>
+        <div class="form-group">
+          <button class="btn btn-secondary" onclick="exportCSV()">
+            📊 Export CSV
+          </button>
+          <button class="btn btn-secondary" onclick="window.print()">
+            🖨️ Print PDF
+          </button>
+        </div>
+        <div class="form-group">
+          <div class="file-input-wrapper">
+            <button class="btn btn-secondary">📁 Import File</button>
+            <input type="file" class="file-input" id="fileInput" accept=".csv,.xlsx" onchange="importFile(event)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container" id="tableContainer">
+      <table id="hoursTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th class="decimal-header">Decimal Hours</th>
+            <th>Total Time</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">📊 Monthly Total</td>
+            <td class="decimal-header" id="totalDecimal">0.00</td>
+            <td id="totalHHMM">0 hrs 0 min</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   </div>
-
-  <div class="top-controls">
-    <label>Start: <input type="time" id="autoStart" /></label>
-    <label>End: <input type="time" id="autoEnd" /></label>
-    <button class="btn" onclick="applyToAll()">Apply to All</button>
-    <button class="btn" onclick="exportCSV()">Export CSV</button>
-    <button class="btn" onclick="window.print()">Print PDF</button>
-    
-
-  </div>
-
-  <input type="file" id="fileInput" accept=".csv,.xlsx" onchange="importFile(event)" />
-
-  <table id="hoursTable">
-    <thead>
-      <tr><th>Date</th><th>Start</th><th>End</th><th>Decimal</th><th>HH:MM</th><th>Actions</th></tr>
-    </thead>
-    <tbody></tbody>
-    <tfoot>
-      <tr><td colspan="3">Total</td><td id="totalDecimal">0.00</td><td id="totalHHMM">0 hrs 0 min</td><td></td></tr>
-    </tfoot>
-  </table>
 
   <script>
     const tableBody = document.querySelector("#hoursTable tbody");
     const monthSelect = document.getElementById("monthSelect");
     const yearInput = document.getElementById("yearInput");
 
+    function showMessage(message, type = 'success') {
+      const element = document.getElementById(type + 'Message');
+      element.textContent = message;
+      element.style.display = 'block';
+      setTimeout(() => {
+        element.style.display = 'none';
+      }, 3000);
+    }
+
     function generateTable() {
       const month = parseInt(monthSelect.value);
       const year = parseInt(yearInput.value);
       const days = new Date(year, month, 0).getDate();
 
+      // Add loading state
+      const container = document.getElementById('tableContainer');
+      container.classList.add('loading');
+
       tableBody.innerHTML = "";
-      for (let d = 1; d <= days; d++) {
-        const dateStr = `${d}/${month}/${year}`;
-        const row = document.createElement("tr");
-        row.innerHTML = `
-          <td>${dateStr}</td>
-          <td><input type="time" onchange="saveData();calcRow(this)" /></td>
-          <td><input type="time" onchange="saveData();calcRow(this)" /></td>
-          <td class="decimal">0.00</td>
-          <td class="hhmm">0 hrs 0 min</td>
-          <td>
-            <button onclick="copyAbove(this)">⮭</button>
-            <button onclick="clearRow(this)">🗑</button>
-          </td>
-        `;
-        tableBody.appendChild(row);
-      }
-      loadData();
+      
+      setTimeout(() => {
+        for (let d = 1; d <= days; d++) {
+          const date = new Date(year, month - 1, d);
+          const dateStr = `${d}/${month}/${year}`;
+          const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+          
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td class="date-cell" data-label="Date">${dayName}<br><strong>${dateStr}</strong></td>
+            <td data-label="Start"><input type="time" onchange="saveData();calcRow(this)" /></td>
+            <td data-label="End"><input type="time" onchange="saveData();calcRow(this)" /></td>
+            <td class="decimal-cell decimal-header" data-label="Decimal">0.00</td>
+            <td class="time-cell" data-label="Total">0 hrs 0 min</td>
+            <td data-label="Actions">
+              <div class="actions-cell">
+                <button class="action-btn copy-btn" onclick="copyAbove(this)" title="Copy from above">⮭</button>
+                <button class="action-btn delete-btn" onclick="clearRow(this)" title="Clear row">🗑</button>
+              </div>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        }
+        
+        container.classList.remove('loading');
+        container.classList.add('animate');
+        loadData();
+        showMessage(`Calendar generated for ${date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`);
+      }, 100);
     }
 
     function calcRow(input) {
       const row = input.closest('tr');
       const [start, end] = row.querySelectorAll('input');
-      const decimalCell = row.querySelector('.decimal');
-      const hhmmCell = row.querySelector('.hhmm');
+      const decimalCell = row.querySelector('.decimal-cell');
+      const hhmmCell = row.querySelector('.time-cell');
 
       if (start.value && end.value) {
         const [sh, sm] = start.value.split(":").map(Number);
@@ -185,67 +735,74 @@
     }
 
     function calcTotal() {
-  let totalMin = 0;
-  document.querySelectorAll("#hoursTable tbody tr").forEach(row => {
-    const dec = parseFloat(row.querySelector(".decimal").textContent);
-    if (!isNaN(dec)) totalMin += dec * 60;
-  });
+      let totalMin = 0;
+      document.querySelectorAll("#hoursTable tbody tr").forEach(row => {
+        const dec = parseFloat(row.querySelector(".decimal-cell").textContent);
+        if (!isNaN(dec)) totalMin += dec * 60;
+      });
 
-  document.getElementById("totalDecimal").textContent = (totalMin / 60).toFixed(2);
-  const totalHours = Math.floor(totalMin / 60);
-  const totalMinutes = Math.round(totalMin % 60);
-  document.getElementById("totalHHMM").textContent = `${totalHours} hrs ${totalMinutes} min`;
-}
-
+      document.getElementById("totalDecimal").textContent = (totalMin / 60).toFixed(2);
+      const totalHours = Math.floor(totalMin / 60);
+      const totalMinutes = Math.round(totalMin % 60);
+      document.getElementById("totalHHMM").textContent = `${totalHours} hrs ${totalMinutes} min`;
+    }
 
     function applyToAll() {
       const autoStart = document.getElementById("autoStart").value;
       const autoEnd = document.getElementById("autoEnd").value;
+      
+      if (!autoStart || !autoEnd) {
+        showMessage('Please set both start and end times', 'error');
+        return;
+      }
+
       document.querySelectorAll("#hoursTable tbody tr").forEach(row => {
         const [start, end] = row.querySelectorAll("input");
-        if (autoStart) start.value = autoStart;
-        if (autoEnd) end.value = autoEnd;
+        start.value = autoStart;
+        end.value = autoEnd;
         calcRow(start);
       });
       saveData();
+      showMessage('Times applied to all days successfully!');
     }
 
-
     function toggleTheme() {
-  document.body.classList.toggle("dark");
-  localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
-}
-
-window.onload = () => {
-  if (localStorage.getItem("theme") === "dark") {
-    document.body.classList.add("dark");
-  }
-  generateTable();
-};
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      showMessage(`Switched to ${isDark ? 'dark' : 'light'} mode`);
+    }
 
     function exportCSV() {
       let csv = "Date,Start,End,Decimal,HH:MM\n";
       document.querySelectorAll("#hoursTable tbody tr").forEach(row => {
         const cells = row.querySelectorAll("td");
-        csv += Array.from(cells).map(c => c.innerText || c.querySelector("input")?.value || "").join(",") + "\n";
+        const date = cells[0].textContent.replace('\n', ' ').trim();
+        const start = row.querySelectorAll("input")[0].value || "";
+        const end = row.querySelectorAll("input")[1].value || "";
+        const decimal = cells[3].textContent;
+        const hhmm = cells[4].textContent;
+        csv += `"${date}","${start}","${end}","${decimal}","${hhmm}"\n`;
       });
+      
       const blob = new Blob([csv], {type: 'text/csv'});
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "work_hours.csv";
+      a.download = `work_hours_${monthSelect.value}_${yearInput.value}.csv`;
       a.click();
+      URL.revokeObjectURL(url);
+      showMessage('CSV exported successfully!');
     }
 
     function saveData() {
       const rows = Array.from(document.querySelectorAll("#hoursTable tbody tr")).map(row => {
         const date = row.cells[0].textContent;
-const start = row.querySelectorAll("input")[0].value;
-const end = row.querySelectorAll("input")[1].value;
+        const inputs = row.querySelectorAll("input");
         return {
-          date: date.innerText,
-          start: start.value,
-          end: end.value
+          date: date,
+          start: inputs[0].value,
+          end: inputs[1].value
         };
       });
       localStorage.setItem("workHoursData", JSON.stringify({
@@ -258,16 +815,17 @@ const end = row.querySelectorAll("input")[1].value;
     function loadData() {
       const data = JSON.parse(localStorage.getItem("workHoursData"));
       if (!data) return;
-      monthSelect.value = data.month;
-      yearInput.value = data.year;
-      const rows = document.querySelectorAll("#hoursTable tbody tr");
-      data.rows.forEach((r, i) => {
-        if (!rows[i]) return;
-        const inputs = rows[i].querySelectorAll("input");
-        inputs[0].value = r.start || "";
-        inputs[1].value = r.end || "";
-        calcRow(inputs[0]);
-      });
+      
+      if (data.month == monthSelect.value && data.year == yearInput.value) {
+        const rows = document.querySelectorAll("#hoursTable tbody tr");
+        data.rows.forEach((r, i) => {
+          if (!rows[i]) return;
+          const inputs = rows[i].querySelectorAll("input");
+          inputs[0].value = r.start || "";
+          inputs[1].value = r.end || "";
+          if (r.start || r.end) calcRow(inputs[0]);
+        });
+      }
     }
 
     function copyAbove(btn) {
@@ -281,6 +839,9 @@ const end = row.querySelectorAll("input")[1].value;
         currentInputs[1].value = prevInputs[1].value;
         calcRow(currentInputs[0]);
         saveData();
+        showMessage('Times copied from above row');
+      } else {
+        showMessage('No row above to copy from', 'error');
       }
     }
 
@@ -289,78 +850,101 @@ const end = row.querySelectorAll("input")[1].value;
       const inputs = row.querySelectorAll("input");
       inputs[0].value = "";
       inputs[1].value = "";
-      row.querySelector(".decimal").textContent = "0.00";
-      row.querySelector(".hhmm").textContent = "0 hrs 0 min";
+      row.querySelector(".decimal-cell").textContent = "0.00";
+      row.querySelector(".time-cell").textContent = "0 hrs 0 min";
       calcTotal();
       saveData();
+      showMessage('Row cleared');
     }
-
-    // Load table on page load
-    window.onload = generateTable;
 
     function importFile(event) {
-  const file = event.target.files[0];
-  if (!file) return;
+      const file = event.target.files[0];
+      if (!file) return;
 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const data = new Uint8Array(e.target.result);
-    const workbook = XLSX.read(data, { type: "array" });
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
 
-    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+          const bodyRows = Array.from(tableBody.querySelectorAll("tr"));
+          const tableDates = bodyRows.map(row => row.cells[0].textContent.trim());
 
-    const bodyRows = Array.from(tableBody.querySelectorAll("tr"));
-    const tableDates = bodyRows.map(row => row.cells[0].textContent.trim());
+          const unmatchedDates = [];
+          let importedCount = 0;
 
-    const unmatchedDates = [];
+          for (let i = 1; i < rows.length; i++) {
+            const [date, start, end] = rows[i];
+            if (!date) continue;
 
-    for (let i = 1; i < rows.length; i++) {
-      const [date, start, end] = rows[i];
-      if (!date) continue;
+            const rowIndex = tableDates.findIndex(td => td.includes(date.toString().trim()));
+            if (rowIndex === -1) {
+              unmatchedDates.push(date);
+              continue;
+            }
 
-      const rowIndex = tableDates.indexOf(date.toString().trim());
-      if (rowIndex === -1) {
-        unmatchedDates.push(date);
-        continue;
+            const inputs = bodyRows[rowIndex].querySelectorAll("input");
+            if (start) {
+              inputs[0].value = formatTime(start);
+              importedCount++;
+            }
+            if (end) {
+              inputs[1].value = formatTime(end);
+            }
+            calcRow(inputs[0]);
+          }
+
+          saveData();
+          
+          if (unmatchedDates.length) {
+            showMessage(`Imported ${importedCount} entries. ${unmatchedDates.length} dates not found in table`, 'error');
+          } else {
+            showMessage(`Successfully imported ${importedCount} entries!`);
+          }
+        } catch (error) {
+          showMessage('Error importing file. Please check the format.', 'error');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+      event.target.value = ''; // Reset file input
+    }
+
+    function formatTime(timeStr) {
+      if (typeof timeStr === 'string') {
+        let parts = timeStr.trim().toLowerCase().match(/(\d{1,2}):(\d{2})\s*(am|pm)?/);
+        if (!parts) return "";
+        let [_, hour, min, ampm] = parts;
+        hour = parseInt(hour);
+        if (ampm === 'pm' && hour < 12) hour += 12;
+        if (ampm === 'am' && hour === 12) hour = 0;
+        return `${String(hour).padStart(2, '0')}:${min}`;
       }
-
-      const inputs = bodyRows[rowIndex].querySelectorAll("input");
-      if (start) inputs[0].value = formatTime(start);
-      if (end) inputs[1].value = formatTime(end);
-      calcRow(inputs[0]);
+      if (typeof timeStr === 'number') {
+        const totalMinutes = Math.round(timeStr * 24 * 60);
+        const h = Math.floor(totalMinutes / 60);
+        const m = totalMinutes % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+      return "";
     }
 
-    if (unmatchedDates.length) {
-      alert("⚠ The following dates were not found in the table and were skipped:\n" + unmatchedDates.join(", "));
-    }
-
-    saveData();
-  };
-
-  reader.readAsArrayBuffer(file);
-}
-
-function formatTime(timeStr) {
-  if (typeof timeStr === 'string') {
-    let parts = timeStr.trim().toLowerCase().match(/(\d{1,2}):(\d{2})\s*(am|pm)?/);
-    if (!parts) return "";
-    let [_, hour, min, ampm] = parts;
-    hour = parseInt(hour);
-    if (ampm === 'pm' && hour < 12) hour += 12;
-    if (ampm === 'am' && hour === 12) hour = 0;
-    return `${String(hour).padStart(2, '0')}:${min}`;
-  }
-  if (typeof timeStr === 'number') {
-    const totalMinutes = Math.round(timeStr * 24 * 60);
-    const h = Math.floor(totalMinutes / 60);
-    const m = totalMinutes % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-  }
-  return "";
-}
-
-
+    // Initialize on page load
+    window.onload = () => {
+      // Set current month
+      const now = new Date();
+      monthSelect.value = now.getMonth() + 1;
+      yearInput.value = now.getFullYear();
+      
+      // Load theme
+      if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark");
+      }
+      
+      generateTable();
+    };
   </script>
 </body>
 </html>
